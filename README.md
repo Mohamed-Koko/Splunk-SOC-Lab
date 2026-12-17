@@ -20,7 +20,7 @@ Failed Authentication Analysis
 
 Filtered failed authentication events by source IP, target host, and username to identify brute-force activity and separate external threats from internal scanning noise:
 
-```spl
+
 source="soc_logs.csv" event_type="auth" status="failed" | stats count by src_ip, host, user | sort -count
 
 <img width="2310" height="2052" alt="Screenshot 2026-12-17 114648" src="https://github.com/user-attachments/assets/6451bf79-a306-4072-ac53-f06a781a4801" />
