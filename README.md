@@ -1,56 +1,41 @@
-
-
 # Lab 06: SOC Alert Triage & Incident Investigation (Splunk)
 
-**Analyst:** Mohamed Koko
-
-**Date:** December 2026
-
-**Role Focus:** Tier 1 SOC Analyst / Security Operations  
-
-**Tools:** Splunk Enterprise (Docker), SPL (Search Processing Language)  
-
-**Focus Areas:** Log Ingestion, Alert Triage, False vs. True Positive Analysis, IOC Extraction, Incident Timeline & Reporting  
-
-## Overview
-This lab simulates a Tier 1 Security Operations Center (SOC) investigation workflow using a locally hosted Splunk Enterprise instance. Raw security telemetry is ingested into Splunk, queried with SPL to filter normal activity, and triaged to determine whether alerts represent benign false positives or true security incidents. Identified threats are scoped through Indicators of Compromise (IOCs), reconstructed into an attack timeline, and documented with actionable remediation recommendations.
-
-## Objectives
-- Deploy and manage a containerized Splunk Enterprise SIEM instance via Docker Desktop.
-- Ingest and normalize security log datasets for structured searching.
-- Write SPL queries to hunt for anomalies, brute-force attempts, suspicious execution, and lateral movement.
-- Classify alerts accurately as true positives or false positives with supporting evidence.
-- Produce a clear incident triage report detailing root cause, impact, IOCs, and remediation steps.
-
-## Lab Environment
-- **SIEM Platform:** Splunk Enterprise (`splunk/splunk:latest`)
-- **Hosting:** Docker Desktop on Windows (WSL 2 backend)
-- **Web Interface:** `http://localhost:8000`
-
+| Field | Details |
+| :--- | :--- |
+| **Analyst** | Mohamed Koko |
+| **Date** | December 2026 |
+| **Role Focus** | Tier 1 SOC Analyst / Security Operations |
+| **Tools** | Splunk Enterprise (Docker), SPL (Search Processing Language) |
+| **Focus Areas** | Log Ingestion, Alert Triage, False vs. True Positive Analysis, IOC Extraction, Incident Timeline & Reporting |
 
 ---
 
-Failed Authentication Analysis
+## Overview
 
-Filtered failed authentication events by source IP, target host, and username to identify brute-force activity and separate external threats from internal scanning noise.
+This lab simulates a Tier 1 Security Operations Center (SOC) investigation workflow using a locally hosted Splunk Enterprise instance (`http://localhost:8000` via Docker Desktop on Windows / WSL 2). Security telemetry from `soc_logs.csv` was ingested into Splunk and queried with SPL to separate authorized activity from suspicious behavior, confirm a true-positive compromise, document containment steps, and note data limitations.
 
-source="soc_logs.csv" event_type="auth" status="failed"
-| stats count by src_ip, host, user
-| sort -count
+---
+
+## Failed Authentication Analysis
+
+Filtered failed authentication events by source IP, target host, and username to identify brute-force activity and separate external threats from internal scanning noise:
+
+```spl
+source="soc_logs.csv" event_type="auth" status="failed" | stats count by src_ip, host, user | sort -count
 
 <img width="2310" height="2052" alt="image" src="https://github.com/user-attachments/assets/b299b4fd-9aa0-4048-a63a-0624a8b96b94" />
 
 Findings:
 
-185.220.101.45: Recorded 5 failed login attempts across five accounts (root, admin, deploy, ubuntu, and j.miller), consistent with credential guessing/brute-force activity.
+185.220.101.45: Recorded 5 failed login attempts across five accounts (root, admin, deploy, ubuntu, and j.miller), consistent with credential guessing / brute-force activity.
 
 10.0.2.50: Recorded 2 failed login attempts under svc_nessus, consistent with authorized vulnerability scanner activity rather than an attack.
 
 ---
 
-Successfull access
+Successful Access & Post-Login Activity
 
-Queried all activity associated with 185.220.101.45 and SRV-WEB01 to determine whether credential-guessing attempts resulted in a successful login and what actions followed.
+Queried activity associated with 185.220.101.45 and SRV-WEB01 (10.0.0.12) to determine whether credential-guessing attempts resulted in a successful login and what actions followed:
 
 source="soc_logs.csv" (src_ip="185.220.101.45" OR dest_ip="185.220.101.45" OR host="SRV-WEB01")
 | table timestamp, src_ip, dest_ip, user, event_type, action, status, process, details
@@ -60,9 +45,15 @@ source="soc_logs.csv" (src_ip="185.220.101.45" OR dest_ip="185.220.101.45" OR ho
 
 Findings:
 
-Account Compromise (j.miller): Following five failed SSH attempts across root, admin, deploy, ubuntu, and j.miller, 185.220.101.45 achieved a successful login as j.miller (Accepted password for j.miller) on SRV-WEB01. Because it immediately followed multi-account guessing from an external IP, this is flagged as a true-positive compromise.
+Account Compromise (j.miller): Following five failed SSH attempts across five accounts, 185.220.101.45 achieved a successful login as j.miller (Accepted password for j.miller) on SRV-WEB01, making this a true-positive compromise.
 
-Execution & Exfiltration: After the login, SRV-WEB01 executed hidden, Base64-encoded PowerShell (powershell -nop -w hidden -enc ...) under j.miller, followed by an allowed outbound transfer of 482MB from 10.0.0.12 (SRV-WEB01) to 185.220.101.45 on port 4444.
+Execution & Outbound Transfer: After login (08:44:05Z), SRV-WEB01 executed powershell.exe with -nop -w hidden -enc under j.miller, followed at 08:46:19Z by an allowed 482MB outbound transfer from 10.0.0.12 (SRV-WEB01) to 185.220.101.45 on TCP port 4444.
+
+Key IOCs
+External IP: 185.220.101.45
+Target Host: SRV-WEB01 (10.0.0.12)
+Compromised Account: j.miller
+Network & Execution Indicators: Outbound TCP port 4444 (482MB transfer), powershell.exe with -nop -w hidden -enc
 
 
 ---
