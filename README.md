@@ -23,7 +23,8 @@ Filtered failed authentication events by source IP, target host, and username to
 ```spl
 source="soc_logs.csv" event_type="auth" status="failed" | stats count by src_ip, host, user | sort -count
 
-<img width="2310" height="2052" alt="image" src="https://github.com/user-attachments/assets/b299b4fd-9aa0-4048-a63a-0624a8b96b94" />
+<img width="2310" height="2052" alt="Screenshot 2026-12-17 114648" src="https://github.com/user-attachments/assets/6451bf79-a306-4072-ac53-f06a781a4801" />
+
 
 Findings:
 
@@ -41,7 +42,9 @@ source="soc_logs.csv" (src_ip="185.220.101.45" OR dest_ip="185.220.101.45" OR ho
 | table timestamp, src_ip, dest_ip, user, event_type, action, status, process, details
 | sort timestamp
 
-<img width="2558" height="2049" alt="image" src="https://github.com/user-attachments/assets/9397d7e2-7d37-435d-8432-fe15c99e0d08" />
+
+<img width="2558" height="2049" alt="Screenshot 2026-12-17 120027" src="https://github.com/user-attachments/assets/5bd22247-22f5-4002-ae7b-d719c1abe192" />
+
 
 Findings:
 
