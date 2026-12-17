@@ -3,9 +3,13 @@
 # Lab 06: SOC Alert Triage & Incident Investigation (Splunk)
 
 **Analyst:** Mohamed Koko
+
 **Date:** December 2026
+
 **Role Focus:** Tier 1 SOC Analyst / Security Operations  
+
 **Tools:** Splunk Enterprise (Docker), SPL (Search Processing Language)  
+
 **Focus Areas:** Log Ingestion, Alert Triage, False vs. True Positive Analysis, IOC Extraction, Incident Timeline & Reporting  
 
 ## Overview
