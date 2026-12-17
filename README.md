@@ -10,13 +10,13 @@
 
 ---
 
-## Overview
+verview
 
 This lab simulates a Tier 1 Security Operations Center (SOC) investigation workflow using a locally hosted Splunk Enterprise instance (`http://localhost:8000` via Docker Desktop on Windows / WSL 2). Security telemetry from `soc_logs.csv` was ingested into Splunk and queried with SPL to separate authorized activity from suspicious behavior, confirm a true-positive compromise, document containment steps, and note data limitations.
 
 ---
 
-## Failed Authentication Analysis
+Failed Authentication Analysis
 
 Filtered failed authentication events by source IP, target host, and username to identify brute-force activity and separate external threats from internal scanning noise:
 
