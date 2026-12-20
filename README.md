@@ -1,4 +1,4 @@
-# Lab 06: SOC Alert Triage & Incident Investigation (Splunk)
+SOC Alert Triage & Incident Investigation (Splunk) short lab
 
 | Field | Details |
 | :--- | :--- |
